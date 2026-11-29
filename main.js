@@ -283,6 +283,16 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const openDays = JSON.parse(localStorage.getItem('openDaysPiccole')) || [];
 
+    // data di oggi (calcolata prima del ciclo: serve per sapere quali giorni sono bloccati)
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    // se stiamo facendo una prova, sostituisco la data vera con quella finta
+    // (setMonth cambia mese e giorno insieme, l'anno resta quello attuale)
+    if (GIORNO_PROVA !== null) {
+        today.setMonth(MESE_AVVENTO, GIORNO_PROVA);
+    }
+
     for(let i = 1; i <= 25; i++){
          const d = days[i - 1];
         const clone = template.content.cloneNode(true);
@@ -324,12 +334,26 @@ document.addEventListener("DOMContentLoaded", () => {
         });
 
         container.appendChild(clone);
+
+        // GIORNO BLOCCATO: non costruisco il retro della carta (testo, immagini,
+        // video...). Così il browser non scarica niente di quel giorno finché non
+        // arriva la sua data; dal giorno dopo le sue immagini restano in cache.
+        // "continue" salta il resto del ciclo e passa al giorno successivo.
+        const dataCasella = new Date(today.getFullYear(), MESE_AVVENTO, i);
+        if (dataCasella > today) {
+            // se era salvato come aperto (es. dopo una prova), lo mostro chiuso
+            dayBox.classList.remove('is-flipped', 'alreadyflipped');
+            continue;
+        }
         const content = document.createElement("div");
         content.className = "cont";
         content.innerHTML=`<h2 class="text">${d.text}</h2>`;
         back.appendChild(content);
         if(d.image!=""){
             const img = document.createElement("img");
+            // "lazy": il browser scarica l'immagine solo quando la carta
+            // si avvicina alla parte visibile della pagina (va messo PRIMA di src)
+            img.loading = "lazy";
             img.src = d.image;
             img.className = "image"
             content.appendChild(img);
@@ -400,6 +424,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 // YouTube pubblica la copertina di ogni video a un indirizzo fisso.
                 // "maxresdefault" è quella grande; se manca, si passa a "hqdefault".
                 const copertina = document.createElement("img");
+                copertina.loading = "lazy"; // come per le immagini: solo quando serve
                 copertina.src = "https://img.youtube.com/vi/" + videoId + "/maxresdefault.jpg";
                 copertina.alt = "Guarda il video";
                 copertina.onerror = function () {
@@ -426,14 +451,6 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-
-    // se stiamo facendo una prova, sostituisco la data vera con quella finta
-    // (setMonth cambia mese e giorno insieme, l'anno resta quello attuale)
-    if (GIORNO_PROVA !== null) {
-        today.setMonth(MESE_AVVENTO, GIORNO_PROVA);
-    }
 
     //const openedDaysFromBackend = [?];
     const dayBoxes = document.querySelectorAll('.day-box');
