@@ -75,6 +75,8 @@ body {
 .target {
     background-color: var(--color-target);
     display: grid;
+    /* serve all'immagine completa, posizionata sopra la board */
+    position: relative;
     /* serve per l'animazione finale verso il centro */
     transition: transform 1s ease-in-out;
 }
@@ -149,4 +151,20 @@ body {
 
 .completato .source-item {
     cursor: default;
+}
+
+/* immagine nitida: copre tutta la board, invisibile finché il puzzle
+   non è finito. pointer-events: none così non disturba il trascinamento */
+.immagine-completa {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 1.5s ease-in 0.5s;
+}
+
+.completato .immagine-completa {
+    opacity: 1;
 }

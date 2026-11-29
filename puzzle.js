@@ -8,12 +8,14 @@
    3. Sulla destra sparpaglia le tessere in disordine.
    4. Il giocatore trascina le tessere nelle caselle.
    5. Quando ogni tessera è nella casella giusta, l'immagine
-      completa si sposta al centro dello schermo.
+      si sposta al centro dello schermo e le tessere (sbiadite)
+      vengono coperte dalla versione nitida.
 
    COME SI SCEGLIE N E L'IMMAGINE
    Dall'indirizzo della pagina, ad esempio:
-     puzzle.html?n=4&img=elf.png
-   Se non si scrive niente: n = 3 e immagine gingerbread.jpg.
+     puzzle.html?n=4&puzzle=treno
+   Se non si scrive niente: n = 3 e il puzzle del cavallo.
+   La lista dei puzzle è nella sezione CONFIGURAZIONE.
 
    IDEA CHIAVE: COME UNA TESSERA MOSTRA SOLO "IL SUO PEZZO"
    Ogni tessera è un <div> che ha come sfondo l'immagine intera,
@@ -36,10 +38,28 @@
 // URLSearchParams legge i parametri dopo il "?" nell'indirizzo
 const parametri = new URLSearchParams(window.location.search);
 
-// immagine da usare (se manca il parametro "img" uso quella di default)
-// Le immagini stanno nella cartella "assets": il nome nell'indirizzo è solo
-// quello del file (es. ?img=elf.png), la cartella la aggiungiamo qui.
-const IMMAGINE = 'assets/' + (parametri.get('img') || 'gingerbread.jpg');
+// LISTA DEI PUZZLE DISPONIBILI
+// Ogni puzzle ha DUE immagini uguali:
+//   tessere  -> versione sbiadita, usata per i pezzi da trascinare
+//   completa -> versione nitida, mostrata quando il puzzle è finito
+// Per scegliere quale usare: puzzle.html?puzzle=topo
+// (le immagini stanno nella cartella "assets")
+const PUZZLE = {
+    cavallo: { tessere: '05-PUZZLE_CAVALLO_2.jpg', completa: '05-PUZZLE_CAVALLO_1.jpg' },
+    topo:    { tessere: '05-PUZZLE_TOPO_2.jpg',    completa: '05-PUZZLE_TOPO_1.jpg' },
+    treno:   { tessere: '05-PUZZLE_TRENO_2.jpg',   completa: '05-PUZZLE_TRENO_1.jpg' }
+};
+
+// puzzle usato se nell'indirizzo non si sceglie niente
+const PUZZLE_DEFAULT = 'cavallo';
+
+// se il nome nell'indirizzo non esiste nella lista uso quello di default
+const scelto = PUZZLE[parametri.get('puzzle')] || PUZZLE[PUZZLE_DEFAULT];
+
+// Si può anche passare un'immagine qualsiasi con ?img=elf.png
+// (in quel caso la stessa immagine serve sia per le tessere sia alla fine)
+const IMMAGINE = 'assets/' + (parametri.get('img') || scelto.tessere);
+const IMMAGINE_COMPLETA = 'assets/' + (parametri.get('img') || scelto.completa);
 
 // numero di righe e colonne. parseInt trasforma il testo "4" nel numero 4
 let N = parseInt(parametri.get('n'), 10);
@@ -114,6 +134,15 @@ immagine.onerror = function () {
 
 // assegnare src fa partire il caricamento
 immagine.src = IMMAGINE;
+
+// L'immagine completa (nitida) la metto subito dentro la board, sopra
+// le caselle ma invisibile (il CSS le dà opacity: 0). Così il browser
+// la scarica in anticipo e alla vittoria basta farla apparire.
+const immagineCompleta = document.createElement('img');
+immagineCompleta.className = 'immagine-completa';
+immagineCompleta.src = IMMAGINE_COMPLETA;
+immagineCompleta.alt = '';
+target.appendChild(immagineCompleta);
 
 
 /* ----------------------------------------------------------
@@ -473,7 +502,8 @@ function controllaVittoria() {
 
     // se arrivo qui tutte le caselle sono giuste!
     completato = true;
-    pagina.classList.add('completato'); // il CSS nasconde la source e le righe
+    // il CSS nasconde la source e le righe e fa apparire l'immagine nitida
+    pagina.classList.add('completato');
     centraBoard();
 }
 
