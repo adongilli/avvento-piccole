@@ -1,7 +1,7 @@
 // Mese in cui si aprono le caselle. ATTENZIONE: in JavaScript i mesi
 // partono da 0, quindi 0 = gennaio, 10 = novembre, 11 = dicembre.
 // Per fare prove a novembre mettere 10, e rimettere 11 prima di pubblicare.
-const MESE_AVVENTO = 10;
+const MESE_AVVENTO = 11;
 
 // PER LE PROVE: fa finta che oggi sia questo giorno del mese MESE_AVVENTO.
 // Esempio: 15 -> dall'1 al 14 apribili, il 15 brilla, dal 16 bloccate.
