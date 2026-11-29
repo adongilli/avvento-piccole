@@ -317,6 +317,8 @@ document.addEventListener("DOMContentLoaded", () => {
             dayBox.classList.toggle('is-flipped');
             // Aggiorna la lista dei giorni aperti in localStorage
             if (dayBox.classList.contains('is-flipped')) {
+                // conteggio: quale casella è stata aperta (vedi conta.js)
+                if (window.contaAvvento) window.contaAvvento.casella(i);
                 // aggiorno l'array openDays solo se il giorno non è già presente
                 if (!openDays.includes(i))
                     openDays.push(i);
