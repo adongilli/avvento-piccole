@@ -1,5 +1,6 @@
 :root{
     --darkred: #780000;
+    --darkredtra: #78000080;
     --red: rgb(151, 25, 34);
     --white: #e2dbcc;
     --darkblue: #003049ff;
@@ -21,7 +22,7 @@ body{
     width: 100%;
     height: 100%;
     background-color: var(--red);
-    background-image: url("therose-logo1.svg"), url("xmas-pattern.svg");
+    background-image: url("assets/therose-logo1.svg"), url("assets/xmas-pattern.svg");
     background-repeat: no-repeat, repeat;
     background-position: center center, center center;
     background-size: contain, 700px 700px;
@@ -32,6 +33,8 @@ body{
     height: 100%;
     display: flex;
     flex-wrap: wrap;
+    /* centra le carte di una riga non piena (succede solo al 25) */
+    justify-content: center;
     padding-top: 4rem;
 }
 
@@ -41,6 +44,23 @@ body{
     flex: 1 1 17rem;
     margin: 1rem;
     container-type: inline-size;
+}
+
+/* Il 25 dicembre è da solo sull'ultima riga: con "flex: 1 1 17rem"
+   si allargherebbe fino a tutta la pagina (ed essendo quadrato
+   diventerebbe enorme). Gli metto una larghezza massima, un po'
+   più grande delle altre carte. Viene centrato grazie a
+   "justify-content: center" su .content. */
+.card-container.natale{
+    max-width: 28rem;
+}
+
+/* su schermi stretti (telefono) le carte sono una per riga e già
+   larghe quanto lo schermo: lì il 25 è uguale alle altre */
+@media (max-width: 640px){
+    .card-container.natale{
+        max-width: none;
+    }
 }
 
 .day-box{
@@ -100,6 +120,19 @@ body{
     box-shadow: 2px 2px 8px #780000;
     border-radius: 20px;
     padding: 1vh;
+}
+
+/* GIORNO DI OGGI: bordo dorato che "brilla" (come nel calendario 3D).
+   La classe "today" la aggiunge main.js alla casella del giorno corrente. */
+.day-box.today .card-front{
+    border-color: var(--yellow);
+    animation: brilla 1.6s ease-in-out infinite;
+}
+
+/* l'animazione: l'alone dorato si allarga e si stringe di continuo */
+@keyframes brilla{
+    0%, 100% { box-shadow: 0 0 8px 2px rgba(233, 180, 76, 0.5); }
+    50%      { box-shadow: 0 0 30px 12px rgba(233, 180, 76, 0.95); }
 }
 
 .day-box.locked{
@@ -209,21 +242,34 @@ body{
     margin: 0
 }
 
-.logo-download{
-	width: 5vh;
+/* PULSANTI DOWNLOAD E AUDIO
+   Stanno sopra l'immagine (in basso a destra): per distinguerli
+   li mettiamo dentro un cerchio rosso scuro con bordo chiaro e ombra,
+   così si vedono su qualsiasi immagine. */
+.logo-download,
+.audio-btn{
     position: absolute;
     bottom: 3vh;
     right: 3vh;
+    z-index: 1;                 /* sempre sopra all'immagine */
+    width: 7vh;
+    height: 7vh;
+    padding: 1.4vh;             /* spazio tra l'icona e il bordo del cerchio */
+    box-sizing: border-box;
+    border-radius: 50%;
+    border: 2px solid var(--white);
+    background-color: var(--darkredtra);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.6);
+    cursor: pointer;
+    transition: transform 0.2s;
+}
+
+.logo-download:hover,
+.audio-btn:hover{
+    transform: scale(1.1);
 }
 
 .audio-btn{
-    width: 5vh;
-    position: absolute;
-    bottom: 3vh;
-    right: 3vh;
-    border: none;
-    background: transparent;
-    cursor: pointer;
     outline: none;
 }
 
@@ -234,18 +280,136 @@ body{
     object-fit: contain;
 }
 
+/* copertina del video nella carta (cliccandola parte il video grande).
+   "relative" perché il pulsante play è posizionato sopra, al centro. */
 .video-wrapper {
+    position: relative;
+    display: block;
     aspect-ratio: 16 / 9;
     width: 80cqi;
     flex: 0 0 auto;
     align-self: center;
+    border-radius: 3vh;
+    overflow: hidden;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
 }
 
-.video-wrapper iframe {
+.video-wrapper img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover; /* riempie il riquadro tagliando eventuali bande nere */
+    display: block;
+}
+
+/* cerchio rosso con il triangolo, al centro della copertina */
+.video-play {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 18cqi;
+    height: 18cqi;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background-color: rgba(200, 0, 0, 0.9);
+    color: white;
+    font-size: 8cqi;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-left: 1cqi; /* il triangolo sembra più centrato */
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+    transition: transform 0.2s;
+}
+
+.video-wrapper:hover .video-play {
+    transform: translate(-50%, -50%) scale(1.12);
+}
+
+/* ---------- VIDEO GRANDE SOPRA LA PAGINA ---------- */
+
+/* sfondo quasi nero su tutta la pagina.
+   z-index più alto dell'header (10000), così copre tutto */
+.video-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 20000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(0, 0, 0, 0.92);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s;
+}
+
+.video-overlay.visibile {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+/* il riquadro del video: il più grande possibile mantenendo il 16:9.
+   min() sceglie il più piccolo tra "92% della larghezza" e
+   "88% dell'altezza trasformato in larghezza" (× 16/9) */
+.video-riquadro {
+    position: relative;
+    width: min(92vw, 88vh * 16 / 9);
+    aspect-ratio: 16 / 9;
+    background-color: black;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+/* l'iframe creato da YouTube riempie il riquadro */
+.video-riquadro iframe {
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
     border: 0;
-    border-radius: 3vh;
+}
+
+.video-chiudi {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    width: 3rem;
+    height: 3rem;
+    border: none;
+    border-radius: 50%;
+    background-color: var(--white);
+    color: var(--darkred);
+    font-size: 1.5rem;
+    cursor: pointer;
+    z-index: 1;
+}
+
+/* messaggio per i video bloccati: copre il player, nascosto di base */
+.video-errore {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1.5rem;
+    padding: 1rem;
+    background-color: var(--darkred);
+    color: var(--white);
+    font-size: clamp(1.1rem, 2.5vw, 1.8rem);
+    text-align: center;
+}
+
+.video-errore.visibile {
+    display: flex;
+}
+
+.video-su-youtube {
+    padding: 0.9rem 1.8rem;
+    border-radius: 999px;
+    background-color: #e00000;
+    color: white;
+    text-decoration: none;
 }
 
 .image{
@@ -253,4 +417,23 @@ body{
     min-height: 0;        
     width: 75%; /* li ho messi un pochino piu piccole le immagine se no si accavallavano con le icone download */
     object-fit: contain;
+    align-self: center; /* essendo larga 75%, senza questo resterebbe attaccata a sinistra */
+}
+
+/* pulsante "Gioca al puzzle" sul retro della carta del giorno del puzzle */
+.gioca-btn{
+    flex: 0 0 auto;
+    align-self: center; /* largo quanto il testo, centrato nella carta */
+    padding: 0.6em 1.4em;
+    border-radius: 999px;
+    background-color: var(--yellow);
+    color: var(--darkred);
+    font-size: clamp(0.9rem, 7cqi, 1.6rem);
+    font-weight: bold;
+    text-decoration: none;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.4);
+}
+
+.gioca-btn:hover{
+    transform: scale(1.05);
 }

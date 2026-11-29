@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="stylesheet" href="puzzle.css">
+        <title>TheRose - Avvento</title>
+    </head>
+<body>
+    <!--
+        PUZZLE
+        ------
+        Le caselle e le tessere NON sono scritte qui: le crea puzzle.js,
+        così possiamo scegliere quante righe/colonne avere.
+
+        Come si usa (parametri nell'indirizzo della pagina):
+          puzzle.html                      -> puzzle 3x3 con gingerbread.jpg
+          puzzle.html?n=4                  -> puzzle 4x4
+          puzzle.html?n=5&img=elf.png      -> puzzle 5x5 con un'altra immagine
+    -->
+    <!-- barra in alto con il link per tornare al calendario.
+         L'indirizzo giusto (index.html o avvento_3d.html) lo sceglie puzzle.js -->
+    <div class="barra">
+        <a class="torna" id="torna" href="index.html">← Torna al calendario</a>
+    </div>
+
+    <div class="page">
+        <!-- colonna sinistra: la board dove verranno trascinate le tessere -->
+        <div class="area-target">
+            <div class="target"></div>
+        </div>
+        <!-- colonna destra: le tessere sparpagliate in disordine -->
+        <div class="source"></div>
+    </div>
+    <script src="puzzle.js"></script>
+</body>
+</html>

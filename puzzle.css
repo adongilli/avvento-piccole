@@ -1,0 +1,152 @@
+/* ==========================================================
+   STILI DEL PUZZLE
+   Le dimensioni delle tessere (--tessera-w e --tessera-h)
+   vengono calcolate da puzzle.js e scritte su <html> (:root).
+   ========================================================== */
+
+:root {
+    --color-background: #565656;
+    --color-target: #787878;
+    --color-source: #909090;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    width: 100%;
+    height: 100vh;
+    background-color: var(--color-background);
+    overflow: hidden;
+    /* in colonna: sopra la barra, sotto la .page che prende tutto il resto */
+    display: flex;
+    flex-direction: column;
+    /* evita che il browser selezioni testo/immagini mentre trasciniamo */
+    user-select: none;
+}
+
+/* ---------- BARRA IN ALTO ---------- */
+.barra {
+    flex: 0 0 auto;
+    padding: 12px 16px 0;
+}
+
+.torna {
+    display: inline-block;
+    padding: 0.5rem 1.2rem;
+    border-radius: 999px;
+    background-color: #e2dbcc;
+    color: #780000;
+    font-family: Georgia, serif;
+    font-size: 1.1rem;
+    text-decoration: none;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+}
+
+/* due colonne uguali: sinistra la board, destra le tessere */
+.page {
+    width: 100%;
+    /* prende tutta l'altezza che resta sotto la barra */
+    flex: 1 1 auto;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-gap: 16px;
+    padding: 16px;
+}
+
+/* contenitore della board: occupa tutta la colonna sinistra
+   e mette la board al centro. JS lo misura per capire
+   quanto spazio c'è a disposizione. */
+.area-target {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    min-height: 0;
+}
+
+/* la board vera e propria. Larghezza e altezza le decide JS
+   (per rispettare le proporzioni dell'immagine). Il numero di
+   righe/colonne della griglia lo imposta sempre JS. */
+.target {
+    background-color: var(--color-target);
+    display: grid;
+    /* serve per l'animazione finale verso il centro */
+    transition: transform 1s ease-in-out;
+}
+
+/* una casella vuota della board: la riga grigia è un'ombra interna,
+   così non occupa spazio e a puzzle finito non lascia "fessure" */
+.target-item {
+    box-shadow: inset 0 0 0 1px #666666;
+}
+
+/* area delle tessere sparse: "relative" perché le tessere
+   dentro sono posizionate in modo assoluto rispetto a lei */
+.source {
+    background-color: var(--color-source);
+    position: relative;
+    transition: opacity 0.5s;
+}
+
+/* ---------- LA TESSERA ---------- */
+/* L'immagine è il background: ogni tessera mostra solo
+   il suo pezzetto grazie a background-size e background-position
+   (impostati da JS). */
+.source-item {
+    position: absolute;
+    width: var(--tessera-w);
+    height: var(--tessera-h);
+    background-repeat: no-repeat;
+    cursor: grab;
+    /* senza questo, su tablet il dito farebbe scorrere la pagina */
+    touch-action: none;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+    /* ogni tessera sparsa è un po' storta: --rotazione la sceglie JS */
+    transform: rotate(var(--rotazione, 0deg));
+}
+
+/* tessera appoggiata in una casella della board:
+   riempie la casella ed è dritta */
+.target-item .source-item {
+    position: static;
+    width: 100%;
+    height: 100%;
+    transform: none;
+    box-shadow: none;
+}
+
+/* tessera mentre la stiamo trascinando: "fixed" così può
+   muoversi su tutta la pagina, sopra a tutto il resto.
+   pointer-events: none serve a JS per "vedere" cosa c'è sotto. */
+.source-item.in-trascinamento {
+    position: fixed;
+    z-index: 1000;
+    pointer-events: none;
+    cursor: grabbing;
+    transform: scale(1.08);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+}
+
+/* ---------- PUZZLE COMPLETATO ---------- */
+/* nascondo le tessere sparse (ormai è vuota) */
+.completato .source {
+    opacity: 0;
+}
+
+/* tolgo le righe della griglia: l'immagine appare intera */
+.completato .target-item {
+    box-shadow: none;
+}
+
+.completato .target {
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+}
+
+.completato .source-item {
+    cursor: default;
+}

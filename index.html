@@ -11,7 +11,7 @@
         <div class="sfondo"></div>
 
             <div class="header">
-                <img src="therose-logo.svg" class="logo">
+                <img src="assets/therose-logo.svg" class="logo">
                 <div class="titolo">The Rose Dance</div>
             </div>
 
@@ -20,16 +20,31 @@
                     <div class="card-container">
                         <div class="day-box">
                             <div class="card-front">
-                                <img src="decor.png" class="decor">
+                                <img src="assets/decor.png" class="decor">
                                 <span class="card-number"></span>
                                 <span class="card-month">Dicembre</span>
-                                <img src="chain.png" class="chain" alt="locked">
-                                <img src="elf.png" class="elf" alt="locked">
+                                <img src="assets/chain.png" class="chain" alt="locked">
+                                <img src="assets/elf.png" class="elf" alt="locked">
                             </div>
                             <div class="card-back"></div>
                         </div>
                     </div>
                 </template>
+            </div>
+
+            <!--
+                VIDEO GRANDE (sopra a tutto)
+                main.js mette il player di YouTube dentro #video-riquadro.
+                #video-errore compare solo se il video non si può vedere qui.
+            -->
+            <div class="video-overlay" id="video-overlay">
+                <button type="button" class="video-chiudi" id="video-chiudi" aria-label="Chiudi video">✕</button>
+                <div class="video-riquadro" id="video-riquadro">
+                    <div class="video-errore" id="video-errore">
+                        <p>Questo video si può guardare solo su YouTube</p>
+                        <a class="video-su-youtube" id="video-su-youtube" target="_blank" rel="noopener">▶ Guarda su YouTube</a>
+                    </div>
+                </div>
             </div>
     </body>
     <script src="main.js"></script>
